@@ -1,0 +1,39 @@
+name: S3 e otomatik yayinla
+
+# Ne zaman calissin?
+on:
+  push:
+    branches: [main]                 # main dalina push yapilinca
+    paths:
+      - "site/**"                    # sadece site klasoru degisince
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:                 # GitHub uzerinden elle de baslatilabilsin
+
+# OIDC icin gerekli izinler
+permissions:
+  id-token: write                    # AWS'den gecici kimlik istemek icin
+  contents: read                     # depodaki dosyalari okumak icin
+
+env:
+  AWS_REGION: eu-central-1
+  BUCKET: merve-ciltepe-portfolyo-fra
+  ROLE_ARN: arn:aws:iam::297196566392:role/github-actions-deploy-role
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest           # GitHub'in verdigi gecici Linux sunucusu
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: AWS rolunu ustlen (OIDC, kalici anahtar yok)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Kimligi dogrula
+        run: aws sts get-caller-identity
+
+      - name: Siteyi S3 e yukle
+        run: aws s3 sync site s3://${{ env.BUCKET }} --delete
