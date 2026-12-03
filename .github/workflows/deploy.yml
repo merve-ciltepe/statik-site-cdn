@@ -33,5 +33,16 @@ jobs:
       - name: Kimligi dogrula
         run: aws sts get-caller-identity
 
-      - name: Siteyi S3 e yukle
-        run: aws s3 sync site s3://${{ env.BUCKET }} --delete
+      # 1) HTML DISINDAKI dosyalar (gorsel, css, js): 1 gun onbellek
+      - name: Gorsel, CSS ve JS yukle (1 gun onbellek)
+        run: >
+          aws s3 sync site s3://${{ env.BUCKET }} --delete
+          --exclude "*.html"
+          --cache-control "public, max-age=86400"
+
+      # 2) Sadece HTML dosyalari: 5 dakika onbellek
+      - name: HTML yukle (5 dakika onbellek)
+        run: >
+          aws s3 sync site s3://${{ env.BUCKET }}
+          --exclude "*" --include "*.html"
+          --cache-control "public, max-age=300"
