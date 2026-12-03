@@ -1,18 +1,16 @@
 name: S3 e otomatik yayinla
 
-# Ne zaman calissin?
 on:
   push:
-    branches: [main]                 # main dalina push yapilinca
+    branches: [main]
     paths:
-      - "site/**"                    # sadece site klasoru degisince
+      - "site/**"
       - ".github/workflows/deploy.yml"
-  workflow_dispatch:                 # GitHub uzerinden elle de baslatilabilsin
+  workflow_dispatch:
 
-# OIDC icin gerekli izinler
 permissions:
-  id-token: write                    # AWS'den gecici kimlik istemek icin
-  contents: read                     # depodaki dosyalari okumak icin
+  id-token: write
+  contents: read
 
 env:
   AWS_REGION: eu-central-1
@@ -21,10 +19,15 @@ env:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest           # GitHub'in verdigi gecici Linux sunucusu
+    runs-on: ubuntu-latest
     steps:
       - name: Depoyu indir
         uses: actions/checkout@v4
+
+      - name: TESHIS - GitHub kimlik belgesindeki bilgiler
+        run: |
+          TOKEN=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
+          python3 -c "import sys,json,base64; p=sys.argv[1].split('.')[1]; p+='='*(-len(p)%4); d=json.loads(base64.urlsafe_b64decode(p)); print(json.dumps({k:d.get(k) for k in ['iss','aud','sub','repository','ref']}, indent=2))" "$TOKEN"
 
       - name: AWS rolunu ustlen (OIDC, kalici anahtar yok)
         uses: aws-actions/configure-aws-credentials@v4
