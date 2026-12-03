@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sayfa bulunamadı | Merve Çiltepe</title>
+  <script>
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem("tema"); } catch (e) {}
+      if (!tema) tema = window.matchMedia("(prefers-color-scheme: dark)").matches ? "koyu" : "acik";
+      document.documentElement.setAttribute("data-tema", tema);
+    })();
+  </script>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <!-- Mutlak yol (/css/...): 404 sayfası herhangi bir alt adreste gösterilebilir -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="sayfa-404">
+    <div>
+      <p class="kod">404</p>
+      <p>Aradığın sayfa bu devrede yok. Bağlantı kopmuş olabilir.</p>
+      <a href="/" class="dugme birincil">Ana sayfaya dön</a>
+    </div>
+  </main>
+</body>
+</html>

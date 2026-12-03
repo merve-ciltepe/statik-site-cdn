@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <!-- Karakter seti ve mobil uyumluluk -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merve Çiltepe | Yazılım Mühendisliği Öğrencisi</title>
+  <meta name="description" content="Samsun Üniversitesi Yazılım Mühendisliği öğrencisi Merve Çiltepe'nin portfolyo sitesi.">
+
+  <!-- Tema: sayfa çizilmeden ÖNCE çalışır, böylece koyu/açık geçişte "parlama" olmaz -->
+  <script>
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem("tema"); } catch (e) {}
+      if (!tema) {
+        tema = window.matchMedia("(prefers-color-scheme: dark)").matches ? "koyu" : "acik";
+      }
+      document.documentElement.setAttribute("data-tema", tema);
+    })();
+  </script>
+
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== ÜST MENÜ ===== -->
+  <header class="ust-menu">
+    <a href="#" class="logo">&lt;merve.c /&gt;</a>
+    <nav>
+      <a href="#hakkimda">Hakkımda</a>
+      <a href="#yetenekler">Yetenekler</a>
+      <a href="#deneyim">Deneyim</a>
+      <a href="#projeler">Projeler</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+    <button id="tema-dugmesi" class="tema-dugmesi" aria-label="Temayı değiştir" title="Açık / koyu tema">
+      <span class="ikon-gunes">☀</span><span class="ikon-ay">☾</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- ===== GİRİŞ (HERO) ===== -->
+    <section class="hero">
+      <div class="hero-icerik">
+        <p class="etiket">// Yazılım Mühendisliği · 3. sınıf</p>
+        <h1>Merve Çiltepe</h1>
+        <p class="alt-baslik">
+          Samsun Üniversitesi'nde yazılım mühendisliği okuyorum.
+          Kariyerimi <strong>gömülü sistemler</strong> alanında sürdürmek istiyorum.
+        </p>
+        <div class="dugmeler">
+          <a href="#projeler" class="dugme birincil">Projelerim</a>
+          <a href="https://github.com/merve-ciltepe" class="dugme ikincil" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HAKKIMDA ===== -->
+    <section id="hakkimda" class="bolum">
+      <h2><span class="no">01.</span> Hakkımda</h2>
+      <div class="hakkimda-izgara">
+        <p>
+          Merhaba, ben Merve. Samsun Üniversitesi Yazılım Mühendisliği bölümünde
+          3. sınıf öğrencisiyim. Yazılımın donanımla buluştuğu nokta ilgimi çekiyor;
+          bu yüzden kendimi gömülü sistemler alanında geliştirmeyi hedefliyorum.
+        </p>
+        <p>
+          Ankara'da Innova'da staj yaptım. Bu süreçte gerçek bir yazılım ekibinin
+          nasıl çalıştığını yakından görme fırsatı buldum. Bu siteyi de Bulut Bilişim
+          dersi kapsamında, AWS üzerinde nesne depolama ve CDN kullanarak yayınladım.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== YETENEKLER ===== -->
+    <section id="yetenekler" class="bolum">
+      <h2><span class="no">02.</span> Yetenekler</h2>
+      <ul class="yetenek-listesi">
+        <li>Python</li>
+        <li>SQL</li>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>Git &amp; GitHub</li>
+        <li>AWS S3 &amp; CloudFront</li>
+      </ul>
+
+      <h3 class="ara-baslik">İlgi alanlarım</h3>
+      <div class="kartlar">
+        <article class="kart">
+          <img src="img/ilgi-gomulu.jpg" alt="Devre kartı deseni" loading="lazy" width="1200" height="800">
+          <div class="kart-metin">
+            <h4>Gömülü Sistemler</h4>
+            <p>Mikrodenetleyiciler ve donanıma yakın yazılım. Kariyer hedefim.</p>
+          </div>
+        </article>
+        <article class="kart">
+          <img src="img/ilgi-bulut.jpg" alt="Mavi devre deseni" loading="lazy" width="1200" height="800">
+          <div class="kart-metin">
+            <h4>Bulut Bilişim</h4>
+            <p>Nesne depolama, CDN ve bulut servisleriyle uygulama yayınlama.</p>
+          </div>
+        </article>
+        <article class="kart">
+          <img src="img/ilgi-veri.jpg" alt="Mor devre deseni" loading="lazy" width="1200" height="800">
+          <div class="kart-metin">
+            <h4>Veri &amp; Veritabanları</h4>
+            <p>SQL ile veri sorgulama ve Python ile veri işleme.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== DENEYİM ===== -->
+    <section id="deneyim" class="bolum">
+      <h2><span class="no">03.</span> Deneyim</h2>
+      <div class="zaman-cizelgesi">
+        <div class="olay">
+          <span class="nokta"></span>
+          <h4>Stajyer · Innova</h4>
+          <p class="yer">Ankara</p>
+        </div>
+        <div class="olay">
+          <span class="nokta"></span>
+          <h4>Yazılım Mühendisliği Lisans · Samsun Üniversitesi</h4>
+          <p class="yer">3. sınıf öğrencisi</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROJELER ===== -->
+    <section id="projeler" class="bolum">
+      <h2><span class="no">04.</span> Projeler</h2>
+      <p class="aciklama">Aşağıdaki liste GitHub hesabımdan otomatik olarak çekiliyor.</p>
+
+      <!-- Öne çıkan proje: bu sitenin kendisi -->
+      <article class="one-cikan">
+        <p class="etiket">// öne çıkan</p>
+        <h3>Statik Site Barındırma ve CDN</h3>
+        <p>
+          Bu portfolyo sitesi Amazon S3'te barındırılıyor ve Amazon CloudFront CDN'i
+          üzerinden HTTPS ile sunuluyor. Projede CDN öncesi ve sonrası yüklenme
+          sürelerini ölçüp karşılaştırdım.
+        </p>
+        <p class="teknolojiler">AWS S3 · CloudFront · ACM · Route 53 · GitHub Actions</p>
+        <a href="https://github.com/merve-ciltepe/statik-site-cdn" target="_blank" rel="noopener">Kaynak kodu →</a>
+      </article>
+
+      <!-- JavaScript bu kutuyu GitHub depolarıyla dolduracak -->
+      <div id="repo-listesi" class="repo-listesi">
+        <p class="yukleniyor">Depolar yükleniyor…</p>
+      </div>
+    </section>
+
+    <!-- ===== İLETİŞİM ===== -->
+    <section id="iletisim" class="bolum iletisim">
+      <h2><span class="no">05.</span> İletişim</h2>
+      <p>Staj, proje veya gömülü sistemler üzerine konuşmak isterseniz bana GitHub üzerinden ulaşabilirsiniz.</p>
+      <a href="https://github.com/merve-ciltepe" class="dugme birincil" target="_blank" rel="noopener">github.com/merve-ciltepe</a>
+    </section>
+  </main>
+
+  <!-- ===== ALT BİLGİ ===== -->
+  <footer>
+    <p>© <span id="yil"></span> Merve Çiltepe · AWS S3 + CloudFront ile barındırılıyor</p>
+    <!-- Ölçüm göstergesi: JavaScript sayfanın yüklenme süresini buraya yazar -->
+    <p id="yukleme-suresi" class="olcum"></p>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

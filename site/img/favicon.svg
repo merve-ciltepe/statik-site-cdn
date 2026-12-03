@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="14" y="14" width="36" height="36" rx="6" fill="#1f7a5c"/>
+  <g stroke="#b9832f" stroke-width="4" stroke-linecap="round">
+    <path d="M24 6v8M32 6v8M40 6v8M24 50v8M32 50v8M40 50v8M6 24h8M6 32h8M6 40h8M50 24h8M50 32h8M50 40h8"/>
+  </g>
+  <text x="32" y="40" font-family="monospace" font-size="20" font-weight="700" fill="#fff" text-anchor="middle">M</text>
+</svg>
