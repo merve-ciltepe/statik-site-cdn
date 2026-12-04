@@ -16,6 +16,8 @@ env:
   AWS_REGION: eu-central-1
   BUCKET: merve-ciltepe-portfolyo-fra
   ROLE_ARN: arn:aws:iam::297196566392:role/github-actions-deploy-role
+  AMPLIFY_APP_ID: d24bge30l1q15z
+  AMPLIFY_BRANCH: main
 
 jobs:
   deploy:
@@ -33,16 +35,23 @@ jobs:
       - name: Kimligi dogrula
         run: aws sts get-caller-identity
 
-      # 1) HTML DISINDAKI dosyalar (gorsel, css, js): 1 gun onbellek
       - name: Gorsel, CSS ve JS yukle (1 gun onbellek)
         run: >
           aws s3 sync site s3://${{ env.BUCKET }} --delete
           --exclude "*.html"
           --cache-control "public, max-age=86400"
 
-      # 2) Sadece HTML dosyalari: 5 dakika onbellek
       - name: HTML yukle (5 dakika onbellek)
         run: >
           aws s3 sync site s3://${{ env.BUCKET }}
           --exclude "*" --include "*.html"
           --cache-control "public, max-age=300"
+
+      # Amplify S3 degisikliklerini kendiliginden algilamaz: yeniden yayin baslat
+      - name: Amplify (CDN) yeniden yayinla
+        run: >
+          aws amplify start-deployment
+          --app-id ${{ env.AMPLIFY_APP_ID }}
+          --branch-name ${{ env.AMPLIFY_BRANCH }}
+          --source-url s3://${{ env.BUCKET }}
+          --source-url-type BUCKET_PREFIX
