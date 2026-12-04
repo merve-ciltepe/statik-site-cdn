@@ -304,4 +304,23 @@ statik-site-cdn/
 ---
 
 ## 13. Yapay Zekâ Kullanım Beyanı
-⏳
+
+Bu projede yapay zekâ aracı olarak yalnızca **Claude (Anthropic)** kullanıldı. Claude'u projenin başından sonuna **adım adım rehber** olarak kullandım. Her adımda ne yapılacağını ve **neden** yapıldığını açıklattım, kavramları (CDN, OAC, OIDC, TTFB, önbellek vb.) öğrenerek ilerledim.
+
+**Claude'un yardım ettiği kısımlar:**
+- AWS kurulum adımlarının planlanması ve konsoldaki adımların tarif edilmesi (IAM, S3, Amplify, bütçe)
+- Portfolyo sitesinin kodu (HTML, CSS, JavaScript) ve sitedeki görsellerin üretilmesi
+- Ölçüm betiği (`olcum.ps1`), grafik betiği (`grafik.py`) ve GitHub Actions workflow dosyası
+- Hataların teşhisi (ör. OIDC `sub` claim sorunu, S3'ün 403 hatası) ve çözüm önerileri
+- README raporunun taslağı ve ölçüm sonuçlarının yorumlanması
+
+**Kendi yaptığım kısımlar:**
+- AWS ve GitHub hesaplarının açılması, güvenlik ayarları (MFA, IAM kullanıcısı, bütçe)
+- Konsoldaki tüm işlemlerin ve terminal komutlarının çalıştırılması, sonuçların kontrol edilmesi
+- Tüm ölçümlerin (curl ve tarayıcı) yapılması ve ekran görüntülerinin alınması
+- Karşılaşılan hatalarda çıktıları inceleyip çözüm sürecini yürütmek
+- Raporun son kontrolü
+
+Ayrıca AWS destek talebi açarken AWS'nin kendi **üretken yapay zekâ destek asistanı** devreye girdi, ancak sorunu çözemedi; talep insan desteğine iletildi.
+
+Yapay zekânın ürettiği kod ve metinleri okuyup anladım ve çalıştırarak test ettim.
