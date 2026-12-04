@@ -202,7 +202,46 @@ Rolün izinleri **en az yetki** prensibine göre sınırlı: yalnızca bu bucket
 ---
 
 ## 8. Maliyet Analizi
-⏳ *(AWS Billing / Cost Explorer ekran görüntüleri ve hesaplama eklenecek)*
+
+### 8.1 Gerçekleşen maliyet: **0,00 USD**
+Hesap **AWS Free plan** ile açıldı. Bu planda kullanımlar önce ücretsiz kotalardan, kota aşılırsa **AWS kredilerinden** karşılanıyor. Kartdan ücret çekilmiyor.
+
+| Kaynak | Değer |
+|---|---|
+| Aralık 2026 tahmini fatura (Billing → Bills) | **USD 0,00** |
+| Toplam kredi | **120 USD**: 100 USD başlangıç (*AWS Free Tier*) + **20 USD** bütçe kurulumu ödülü (*Explore AWS: Set up a cost budget using AWS Budgets*) |
+| Kullanılan kredi | **0,00 USD**, kalan 120 USD (son kullanma: 03.12.2027) |
+| Free Tier kota aşımı | Yok (*0 of 0 service offerings at or above usage limits*) |
+| Cost Explorer | Toplam maliyet 0,00 USD |
+| Bütçe uyarısı | `aylik-butce-5usd`: 5 USD'ye yaklaşınca e-posta |
+
+> AWS fatura ve kredi verileri yaklaşık 24 saat gecikmeli güncelleniyor. Proje süresince oluşabilecek birkaç sentlik kullanım da kredilerden karşılanıyor.
+
+![Fatura](docs/screenshots/21-maliyet-fatura-aralik.png)
+![Krediler](docs/screenshots/22-maliyet-krediler.png)
+
+### 8.2 Kaynak kullanımı
+| Servis | Projedeki kullanım | Ücretsiz kapsam (yaklaşık) |
+|---|---|---|
+| **S3** | ~1,1 MB depolama, birkaç yüz istek (yükleme + ölçüm) | Depolama ve istek maliyeti 1 sentin çok altında |
+| **Amplify Hosting / CloudFront** | ~1,1 MB CDN depolama; ölçümlerde ~25 MB veri aktarımı (2×80 curl isteği + 10 tarayıcı yüklemesi); birkaç manuel yayın | Ayda GB'larca veri aktarımı ve 5 GB depolama ücretsiz kapsamda |
+| **IAM, OIDC, Budgets** | Roller, politikalar, 1 bütçe | Ücretsiz (Budgets'ın ilk bütçeleri ücretsiz) |
+| **GitHub Actions** | Herkese açık depoda çalışıyor | Ücretsiz |
+
+### 8.3 Gerçek bir portfolyo için aylık tahmin
+Varsayım: ayda **1.000 ziyaretçi**, ziyaret başına **~1,3 MB** (tarayıcı ölçümündeki aktarım) → ayda **~1,3 GB** veri aktarımı.
+
+| Kalem | Hesap | Aylık |
+|---|---|---|
+| CDN veri aktarımı | 1,3 GB, ücretsiz kapsamın içinde (kapsam dışında olsaydı ≈ 1,3 GB × 0,15 USD/GB ≈ **0,20 USD**) | **0 USD** |
+| CDN depolama | ~1,1 MB (kapsam dışında olsaydı 0,023 USD/GB-ay) | **≈ 0 USD** |
+| S3 depolama + istekler | ~1,1 MB; istekleri yalnızca Amplify yayın sırasında yapıyor | **≈ 0 USD** |
+| **Toplam** | | **≈ 0 USD** (ücretsiz kapsam dışında bile ~0,20 USD) |
+
+**Bilinçli olarak kullanılmayan ücretli özellikler:** AWS WAF (~14–15 USD/ay), CloudFront Origin Shield, sabit ücretli CloudFront planları.
+
+### 8.4 Değerlendirme
+Statik site + CDN mimarisi, sunucu (EC2) gerektirmediği için **neredeyse sıfır maliyetli**. En küçük bir sanal sunucu bile ayda birkaç dolar tutarken bu mimaride maliyet yalnızca **veri aktarımıyla** orantılı artıyor. CDN önbelleği de S3'e giden istekleri azaltıyor (`Age: 11675` gözlemi: sayfa 3 saati aşkın süre S3'e gidilmeden sunuldu).
 
 ---
 
