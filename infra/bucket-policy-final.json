@@ -1,0 +1,40 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Sid": "AllowAmplifyToListPrefix_d24bge30l1q15z_main_",
+            "Effect": "Allow",
+            "Principal": { "Service": "amplify.amazonaws.com" },
+            "Action": "s3:ListBucket",
+            "Resource": "arn:aws:s3:::merve-ciltepe-portfolyo-fra",
+            "Condition": {
+                "StringEquals": {
+                    "aws:SourceArn": "arn%3Aaws%3Aamplify%3Aeu-central-1%3A297196566392%3Aapps%2Fd24bge30l1q15z%2Fbranches%2Fmain",
+                    "aws:SourceAccount": "297196566392",
+                    "s3:prefix": ""
+                }
+            }
+        },
+        {
+            "Sid": "AllowAmplifyToReadPrefix_d24bge30l1q15z_main_",
+            "Effect": "Allow",
+            "Principal": { "Service": "amplify.amazonaws.com" },
+            "Action": "s3:GetObject",
+            "Resource": "arn:aws:s3:::merve-ciltepe-portfolyo-fra/*",
+            "Condition": {
+                "StringEquals": {
+                    "aws:SourceArn": "arn%3Aaws%3Aamplify%3Aeu-central-1%3A297196566392%3Aapps%2Fd24bge30l1q15z%2Fbranches%2Fmain",
+                    "aws:SourceAccount": "297196566392"
+                }
+            }
+        },
+        {
+            "Sid": "SadeceHTTPS",
+            "Effect": "Deny",
+            "Principal": "*",
+            "Action": "s3:*",
+            "Resource": "arn:aws:s3:::merve-ciltepe-portfolyo-fra/*",
+            "Condition": { "Bool": { "aws:SecureTransport": "false" } }
+        }
+    ]
+}
