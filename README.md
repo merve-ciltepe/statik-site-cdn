@@ -2,8 +2,8 @@
 
 > **Bulut Bilişim Final Projesi (Proje 2)**
 > **Öğrenci:** Merve Çiltepe · 241478003 · Samsun Üniversitesi, Yazılım Mühendisliği
-> **Canlı site (CDN, HTTPS):** https://main.d24bge30l1q15z.amplifyapp.com
-> **Özel alan adı:** ⏳ *(GitHub Student Pack onayından sonra eklenecek)*
+> **Canlı site:** **https://merveciltepe.me** (ayrıca https://www.merveciltepe.me)
+> **Amplify varsayılan adresi:** https://main.d24bge30l1q15z.amplifyapp.com
 > **Demo videosu:** ⏳ *(eklenecek)*
 
 ---
@@ -41,7 +41,8 @@ Bu soruyu yanıtlamak için site önce yalnızca S3'ten (CDN'siz), sonra CloudFr
 
 ```mermaid
 flowchart LR
-    U["👤 Ziyaretçi<br/>(tarayıcı)"] -->|"HTTPS"| CF["Amazon CloudFront<br/>edge: İstanbul (IST52)<br/>Amplify Hosting yönetiminde"]
+    U["👤 Ziyaretçi<br/>(tarayıcı)"] -->|"merveciltepe.me ?"| DNS["Namecheap DNS<br/>ALIAS @ / CNAME www<br/>→ d24t59yvv72mp2.cloudfront.net"]
+    DNS -->|"HTTPS (Amplify yönetimli SSL)"| CF["Amazon CloudFront<br/>edge: İstanbul (IST52)<br/>Amplify Hosting yönetiminde"]
     CF -->|"önbellekte yoksa (Miss)"| AMP["AWS Amplify Hosting<br/>uygulama: merve-portfolyo"]
     AMP -->|"yalnızca bu uygulama okuyabilir<br/>(bucket policy: SourceArn)"| S3[("Amazon S3<br/>merve-ciltepe-portfolyo-fra<br/>eu-central-1, Frankfurt<br/>🔒 Block Public Access açık")]
     DEV["💻 Geliştirici<br/>git push"] --> GH["GitHub Actions"]
@@ -72,7 +73,7 @@ flowchart LR
 | **AWS IAM** | Kullanıcı, rol ve izin yönetimi (MFA, en az yetki, OIDC) | Güvenli erişim |
 | **AWS Budgets** | Harcama 5 USD'ye yaklaşınca e-posta uyarısı | Maliyet sürprizlerini önlemek |
 | **GitHub Actions** | `git push` ile siteyi S3'e yükler ve Amplify'ı yeniden yayınlatır (CI/CD) | Elle yükleme hatalarını önler |
-| **ACM + DNS** | Özel alan adı için SSL sertifikası ve yönlendirme | ⏳ |
+| **Namecheap (DNS) + Amplify yönetimli SSL** | `merveciltepe.me` alan adı ve CloudFront'a yönlendirme; ücretsiz SSL sertifikası | Alan adı GitHub Student Pack ile 1 yıl ücretsiz; sertifikayı Amplify otomatik veriyor ve yeniliyor |
 
 ---
 
@@ -110,11 +111,44 @@ Saf HTML, CSS ve JavaScript ile yazıldı (`site/` klasörü):
 | `Via` | `... (CloudFront)` | `... (CloudFront)` |
 | `Age` | — | `27` (saniyedir önbellekte) |
 
-### 4.5 Önbellek (Cache-Control) stratejisi
+### 4.5 Özel alan adı ve SSL (merveciltepe.me)
+1. **Alan adı:** GitHub Student Developer Pack kapsamında **Namecheap**'ten 1 yıllık ücretsiz `merveciltepe.me` alındı (0,00 TL).
+2. **Amplify → Hosting → Custom domains → Add domain:** Route 53 hosted zone seçeneği Free plan hesabında desteklenmediği için **Manual configuration** seçildi. `merveciltepe.me` ve `www.merveciltepe.me` → `main` dalı, sertifika: **Amplify managed**.
+3. **Namecheap → Advanced DNS:** Namecheap'in GitHub Pages için otomatik eklediği 4 `A` kaydı (`185.199.108–111.153`) ve `www` CNAME'i silindi, yerine Amplify'ın verdiği 3 kayıt girildi:
+
+| Tür | Host | Değer | Amaç |
+|---|---|---|---|
+| CNAME | `_69c63bac4b1243e3d1264aa0707af4b5` | `_74a19824…wzccmgtwzk.acm-validations.aws.` | SSL sertifikası için alan adı sahipliğinin doğrulanması |
+| ALIAS | `@` | `d24t59yvv72mp2.cloudfront.net` | Kök alan adını CloudFront'a yönlendirme (kök alana CNAME konamadığı için ALIAS) |
+| CNAME | `www` | `d24t59yvv72mp2.cloudfront.net` | `www` alt alan adını CloudFront'a yönlendirme |
+
+4. **Doğrulama:** `nslookup` ile kayıtların yayıldığı görüldü (`www.merveciltepe.me` → `d24t59yvv72mp2.cloudfront.net`, birden çok CloudFront IPv4/IPv6 adresi). Amplify'da SSL creation → SSL configuration → Domain activation adımları birkaç dakikada tamamlandı, durum **Available** oldu.
+
+![Özel alan adı ile HTTPS](docs/screenshots/31-site-ozel-alan-adi-https.png)
+
+**Önemli gözlem: kök alan adında ALIAS kaydının yan etkisi**
+
+| Adres | DNS kaydı | `X-Amz-Cf-Pop` | Edge konumu |
+|---|---|---|---|
+| `https://www.merveciltepe.me/` | CNAME | `IST50-P2` | **İstanbul** |
+| `https://merveciltepe.me/` | ALIAS | `MCI50-P1` | **Kansas City, ABD** |
+
+CloudFront, kullanıcıyı hangi edge sunucusuna göndereceğine DNS sorgusunu **kimin yaptığına** bakarak karar veriyor. `www` için kullanılan **CNAME** kaydında CloudFront adresini kullanıcının kendi DNS çözümleyicisi (Türkiye) çözümlüyor, bu yüzden İstanbul edge'i geliyor. Kök alan adına CNAME konamadığı için kullanılan **ALIAS** kaydında ise CloudFront adresini kayıt firmasının (Namecheap) ABD'deki DNS sunucuları çözümleyip hazır IP adresi döndürüyor. CloudFront bu sorguyu ABD'den gelmiş sayıp ABD'deki bir edge veriyor. AWS'nin kendi DNS servisi Route 53'ün *alias* kayıtları bu sorunu yaşamıyor, ancak Free plan hesabında Route 53 hosted zone oluşturulamadı. Çözüm olarak kök alan adı `www`'ya yönlendirildi (aşağıda).
+
+**Yönlendirme ve 404 kuralları** (Amplify → Rewrites and redirects, [`infra/amplify-redirects.json`](infra/amplify-redirects.json)):
+
+| Kaynak | Hedef | Tür | Test sonucu |
+|---|---|---|---|
+| `https://merveciltepe.me` | `https://www.merveciltepe.me` | 301 kalıcı yönlendirme | `301 Moved Permanently`, `Location: https://www.merveciltepe.me/` |
+| `/<*>` (olmayan sayfalar) | `/404.html` | 404 (rewrite, `404-200`) | `404 Not Found`, özel 404 sayfası (951 bayt) |
+
+Kök adrese gelen ilk istek hâlâ ALIAS nedeniyle ABD'deki bir edge'e düşüyor, ancak orada yalnızca içeriksiz bir yönlendirme cevabı veriliyor. Sayfa ve görseller İstanbul edge'inden (`IST50`) yükleniyor. Kural değişikliklerinin görünmesi için CDN önbelleğinin temizlenmesi gerekti. Bu, GitHub Actions workflow'u elle (`workflow_dispatch`) çalıştırılıp Amplify yeniden yayınlatılarak yapıldı.
+
+### 4.6 Önbellek (Cache-Control) stratejisi
 - S3'e yüklerken görsel/CSS/JS için `public, max-age=86400` (1 gün), HTML için `public, max-age=300` (5 dk) etiketleri verildi.
 - Amplify bunları kendi yönetilen stratejisiyle değiştiriyor: `public, max-age=0, s-maxage=31536000`. Yani **CDN 1 yıl** saklıyor, **tarayıcı saklamıyor**. Amplify her yeni yayında CDN önbelleğini temizlediği için bu güvenli. Ziyaretçi de her zaman güncel sürümü görüyor.
 
-### 4.6 GitHub Actions ile otomatik yayınlama
+### 4.7 GitHub Actions ile otomatik yayınlama
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): `site/` değişip `main` dalına push yapılınca çalışır:
 1. **OIDC** ile `github-actions-deploy-role` rolünü üstlenir (kalıcı access key yok)
 2. Görsel/CSS/JS'yi 1 gün, HTML'i 5 dk önbellek etiketiyle S3'e yükler (`aws s3 sync`)
@@ -136,6 +170,7 @@ Rolün izinleri **en az yetki** prensibine göre sınırlı: yalnızca bu bucket
 | Kalıcı anahtar yok | CLI için `aws login` (geçici kimlik), CI/CD için OIDC |
 | **S3 tamamen kapalı** | Block Public Access açık; herkese açık kural yok; website hosting kapalı; yalnızca bu Amplify uygulaması okuyabiliyor ([`infra/bucket-policy-final.json`](infra/bucket-policy-final.json)) |
 | HTTPS zorunlu | Bucket policy şifresiz (HTTP) istekleri **açıkça reddediyor**; ziyaretçiler siteye yalnızca HTTPS ile ulaşıyor |
+| Alan adı gizliliği | Kayıt bilgileri ücretsiz WHOIS gizlilik korumasıyla gizleniyor |
 | WAF kullanılmadı | Statik sitede sunucu tarafı kod, form veya veritabanı yok; WAF ~14 USD/ay maliyet getirecekti |
 | XSS önlemi | GitHub API'den gelen veriler `innerHTML` yerine `textContent` ile yazılıyor |
 
@@ -257,18 +292,25 @@ Statik site + CDN mimarisi, sunucu (EC2) gerektirmediği için **neredeyse sıf�
 | GitHub Actions: Node.js 20 kullanım dışı uyarısı | `actions/checkout` v5'e, `aws-actions/configure-aws-credentials` v6'ya yükseltildi |
 | Amplify kurulumundan sonra S3 website adresi **403** verdi | Amplify, bucket policy'ye şifresiz istekleri reddeden bir `Deny` kuralı eklemişti. S3 website adresi yalnızca HTTP desteklediği için tüm istekler reddediliyordu (**açık ret her zaman izni yener**). Ölçüm süresince bu kural geçici kaldırıldı, ölçümden sonra geri eklendi |
 | Amplify, S3'teki değişiklikleri algılamıyor | Workflow'a `aws amplify start-deployment` adımı eklendi |
+| GitHub Student Pack başvurusu reddedildi | GitHub profil adı ve fatura bilgisindeki ad, belgedeki adla aynı olacak şekilde düzeltilip yeniden başvuruldu; onaylandı, avantajlar 72 saat sonra açıldı |
+| Namecheap hesap oluştururken *"429 Too Many Requests"* | Kısa sürede çok deneme yapıldığı için geçici olarak engellendi; formdaki Türkçe karakterler (Ç, İ, ö…) kaldırılıp ~40 dakika sonra tek denemede tamamlandı |
+| Name.com GitHub teklifinin 3. adımı (iletişim bilgisi) doğrulanmasına rağmen tamamlanmış görünmedi | Name.com kullanılmadı, alan adı Namecheap'ten alındı |
+| Amplify'da Route 53 hosted zone oluşturma: *"Free Tier accounts are not supported for this service"* | **Manual configuration** seçilip DNS kayıtları Namecheap'e elle girildi |
+| Namecheap'in GitHub Pages için otomatik eklediği DNS kayıtları | Çakışmayı önlemek için silindi, yalnızca Amplify'ın kayıtları bırakıldı |
+| Kök alan adı (ALIAS) ziyaretçiyi ABD'deki edge'e (MCI, LAX) yönlendirdi | Kök alan adı 301 ile `www`'ya yönlendirildi; `www` CNAME ile İstanbul edge'i kullanılıyor |
+| Amplify'ın varsayılan kuralı olmayan sayfalarda ana sayfayı gösteriyordu, özel `404.html` kullanılmıyordu | Kural `/<*>` → `/404.html` olarak değiştirildi. İlk denemede `404` türü 302 yönlendirmesi üretti; `404-200` (rewrite) türüyle doğru `404 Not Found` durumu alındı |
+| Kural değişikliği hemen yansımadı (eski cevap önbellekten geliyordu, `Age: 628`) | Workflow elle çalıştırılarak Amplify yeniden yayınlatıldı, CDN önbelleği temizlendi |
 
 ---
 
 ## 10. Sonuç ve Değerlendirme
-Statik bir portfolyo sitesi sunucu kullanmadan Amazon S3'te barındırıldı ve CloudFront CDN üzerinden HTTPS ile sunuldu. Aynı ağda art arda yapılan ölçümlerde CDN; ilk bayta kadar geçen süreyi **%24–43**, tarayıcıda sayfanın görünür hale gelmesini (DOMContentLoaded) **%53**, tamamen yüklenmesini (Load) **%38** azalttı ve yükleme süresini çok daha **tutarlı** hale getirdi.
+Statik bir portfolyo sitesi sunucu kullanmadan Amazon S3'te barındırıldı ve CloudFront CDN üzerinden, özel alan adıyla (**merveciltepe.me**) ve HTTPS ile sunuldu. Aynı ağda art arda yapılan ölçümlerde CDN; ilk bayta kadar geçen süreyi **%24–43**, tarayıcıda sayfanın görünür hale gelmesini (DOMContentLoaded) **%53**, tamamen yüklenmesini (Load) **%38** azalttı ve yükleme süresini çok daha **tutarlı** hale getirdi.
 
 En önemli çıkarımlar:
 - CDN'in temel faydası **gecikmeyi** azaltmak. İçeriği kullanıcıya yaklaştırıyor (Samsun'dan ölçümde İstanbul edge'i). Kullanıcının bant genişliğini ise artırmıyor.
 - CDN aynı zamanda bir **güvenlik katmanı**. S3 tamamen kapatılabildi, HTTPS zorunlu hale getirildi.
 - Bulut projelerinde **ölçüm koşulları** sonucu belirgin biçimde etkiliyor. Adil karşılaştırma için ölçümler aynı ortamda ve aynı zamanda yapılmalı.
 
-⏳ *(özel alan adı ve maliyet sonuçları eklenince güncellenecek)*
 
 ---
 
@@ -283,7 +325,8 @@ statik-site-cdn/
 ├── infra/                    # AWS yapılandırma dosyaları
 │   ├── bucket-policy-public.json      # CDN öncesi geçici politika
 │   ├── bucket-policy-final.json       # son (kapalı) politika
-│   └── github-oidc-trust-policy.json  # GitHub OIDC güven politikası
+│   ├── github-oidc-trust-policy.json  # GitHub OIDC güven politikası
+│   └── amplify-redirects.json          # alan adı yönlendirmesi ve 404 kuralı
 ├── olcum/
 │   ├── olcum.ps1             # curl ölçüm betiği
 │   ├── grafik.py             # grafik ve tablo üretici
@@ -299,7 +342,7 @@ statik-site-cdn/
 ---
 
 ## 12. Kaynakların Silinmesi
-⏳ *(proje değerlendirmesinden sonra: Amplify uygulaması, S3 bucket (önce boşaltılarak), IAM rolü/politika/OIDC sağlayıcı, varsa ACM sertifikası ve DNS kayıtları)*
+⏳ *(proje değerlendirmesinden sonra: Amplify uygulaması (özel alan adı ve sertifikası dahil), S3 bucket (önce boşaltılarak), IAM rolü/politikası ve GitHub OIDC sağlayıcısı, Namecheap'teki DNS kayıtları)*
 
 ---
 
