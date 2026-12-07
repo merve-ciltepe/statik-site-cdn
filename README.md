@@ -98,6 +98,14 @@ Saf HTML, CSS ve JavaScript ile yazıldı (`site/` klasörü):
 - Ölçüm süresince geçici herkese açık okuma politikası: [`infra/bucket-policy-public.json`](infra/bucket-policy-public.json)
 - CDN'siz adres (artık kapalı): `http://merve-ciltepe-portfolyo-fra.s3-website.eu-central-1.amazonaws.com`
 
+| S3 nesneleri | Static website hosting (açık) | Geçici herkese açık politika |
+|---|---|---|
+| ![Objects](docs/screenshots/36-s3-objects-listesi.jpg) | ![Website hosting](docs/screenshots/34-s3-static-website-hosting-acik.jpg) | ![Public policy](docs/screenshots/35-s3-gecici-herkese-acik-policy.jpg) |
+
+CDN'siz sitenin alt bilgisinde ölçüm göstergesi kaynağı doğru tespit ediyor (*"Kaynak: S3 (CDN'siz)"*):
+
+![S3 CDN'siz ölçüm göstergesi](docs/screenshots/33-s3-site-cdnsiz-olcum-gostergesi.jpg)
+
 ### 4.4 CDN katmanı (Amplify Hosting + CloudFront)
 - S3 konsolunda **Static website hosting → Create Amplify app** ile uygulama oluşturuldu (`merve-portfolyo`, dal `main`, kaynak: bucket'ın kökü).
 - Amplify, bucket policy'ye yalnızca bu uygulamanın okuyabileceği kuralları (`aws:SourceArn`, `aws:SourceAccount`) ve **şifresiz istekleri reddeden** bir kural ekledi.
