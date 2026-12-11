@@ -39,6 +39,11 @@ Bu soruyu yanıtlamak için site önce yalnızca S3'ten (CDN'siz), sonra CloudFr
 
 ### Son mimari
 
+![Son mimari diyagramı](docs/mimari/1-son-mimari.png)
+
+<details>
+<summary>Diyagramın Mermaid kaynak kodu</summary>
+
 ```mermaid
 flowchart LR
     U["👤 Ziyaretçi<br/>(tarayıcı)"] -->|"merveciltepe.me ?"| DNS["Namecheap DNS<br/>ALIAS @ / CNAME www<br/>→ d24t59yvv72mp2.cloudfront.net"]
@@ -50,12 +55,21 @@ flowchart LR
     GH -.->|"yeniden yayın"| AMP
 ```
 
+</details>
+
 ### CDN öncesi mimari (karşılaştırma için kullanılan)
+
+![CDN öncesi mimari diyagramı](docs/mimari/2-cdn-oncesi-mimari.png)
+
+<details>
+<summary>Diyagramın Mermaid kaynak kodu</summary>
 
 ```mermaid
 flowchart LR
     U["👤 Ziyaretçi"] -->|"HTTP (şifresiz)"| S3W[("Amazon S3<br/>Static website hosting<br/>eu-central-1, Frankfurt")]
 ```
+
+</details>
 
 **Akış:** Ziyaretçi siteyi açtığında istek kendisine en yakın CloudFront edge sunucusuna gider (ölçümlerde **İstanbul**). Dosya o sunucunun önbelleğinde varsa (**Hit**) doğrudan verilir. Yoksa (**Miss**) içerik Frankfurt'taki S3 bucket'ından gelen kopyadan alınır, ziyaretçiye verilir ve sonraki istekler için saklanır.
 
@@ -341,6 +355,7 @@ statik-site-cdn/
 │   └── sonuclar/             # ham ölçüm verileri (CSV), arsiv/ = gece ölçümü
 ├── docs/
 │   ├── grafikler/            # ölçüm grafikleri
+│   ├── mimari/               # mimari diyagramları (PNG)
 │   └── screenshots/          # ekran görüntüleri
 ├── .github/workflows/
 │   └── deploy.yml            # GitHub Actions: S3 + Amplify otomatik yayın
