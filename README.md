@@ -1,10 +1,10 @@
 # Statik Site Barındırma ve CDN: AWS S3 + CloudFront
 
-> **Bulut Bilişim Final Projesi (Proje 2)**
-> **Öğrenci:** Merve Çiltepe · 241478003 · Samsun Üniversitesi, Yazılım Mühendisliği
-> **Canlı site:** **https://merveciltepe.me** (ayrıca https://www.merveciltepe.me)
-> **Amplify varsayılan adresi:** https://main.d24bge30l1q15z.amplifyapp.com
-> **Demo videosu:** ⏳ *(eklenecek)*
+> **Bulut Bilişim Final Projesi (Proje 2)**  
+> **Öğrenci:** Merve Çiltepe · 241478003 · Samsun Üniversitesi, Yazılım Mühendisliği  
+> **Canlı site:** **https://merveciltepe.me** (ayrıca https://www.merveciltepe.me)  
+> **Amplify varsayılan adresi:** https://main.d24bge30l1q15z.amplifyapp.com  
+> **Demo videosu:** https://youtu.be/fv3k8scrQR8  
 
 ---
 
@@ -197,6 +197,7 @@ Rolün izinleri **en az yetki** prensibine göre sınırlı: yalnızca bu bucket
 | XSS önlemi | GitHub API'den gelen veriler `innerHTML` yerine `textContent` ile yazılıyor |
 
 **Kapatma sonrası doğrulama:**
+
 | Adres | Sonuç |
 |---|---|
 | S3 website adresi (HTTP) | `404 NoSuchWebsiteConfiguration` |
@@ -278,6 +279,7 @@ Hesap **AWS Free plan** ile açıldı. Bu planda kullanımlar önce ücretsiz ko
 ![Krediler](docs/screenshots/22-maliyet-krediler.png)
 
 ### 8.2 Kaynak kullanımı
+
 | Servis | Projedeki kullanım | Ücretsiz kapsam (yaklaşık) |
 |---|---|---|
 | **S3** | ~1,1 MB depolama, birkaç yüz istek (yükleme + ölçüm) | Depolama ve istek maliyeti 1 sentin çok altında |
